@@ -6,6 +6,10 @@
     <title>ATC Entry System</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- PWA Meta Tags -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a2a6c">
+<link rel="apple-touch-icon" href="images/ATC_Logo.png">
 </head>
 <body>
     <div class="container">
@@ -196,6 +200,13 @@
         </div>
     </div>
 </div>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js');
+    });
+  }
+</script>
     <script src="script.js"></script>
 </body>
 </html>
