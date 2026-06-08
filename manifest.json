@@ -1,0 +1,20 @@
+{
+  "name": "ATC Billing System",
+  "short_name": "ATC Bill",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#1a2a6c",
+  "theme_color": "#1a2a6c",
+  "icons": [
+    {
+      "src": "images/ATC_Logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "images/ATC_Logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
