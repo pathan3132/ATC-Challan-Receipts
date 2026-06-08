@@ -1,0 +1,99 @@
+/* --- 1. Basic Reset & Box Model --- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body { 
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+    background-color: #f0f2f5; 
+    padding: 15px; 
+    color: #333; 
+    line-height: 1.5;
+}
+
+.container { 
+    max-width: 1000px; 
+    margin: 20px auto; 
+    background: #ffffff; 
+    padding: 25px; 
+    border-radius: 12px; 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+}
+
+header { 
+    text-align: center; 
+    border-bottom: 3px solid #3498db; 
+    margin-bottom: 25px; 
+    padding-bottom: 15px; 
+}
+
+header h1 { 
+    color: #2c3e50; 
+    font-size: 1.8rem; 
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.form-row { 
+    display: flex; 
+    gap: 15px; 
+    margin-bottom: 20px; 
+    flex-wrap: wrap; 
+}
+
+.input-group { 
+    flex: 1; 
+    min-width: 280px; 
+    display: flex; 
+    flex-direction: column; 
+}
+
+label { 
+    font-weight: 600; 
+    margin-bottom: 6px; 
+    font-size: 14px; 
+    color: #444; 
+}
+
+input, textarea { 
+    padding: 12px; 
+    border: 1px solid #cbd5e0; 
+    border-radius: 8px; 
+    font-size: 16px; 
+    transition: all 0.2s;
+    width: 100%; 
+}
+
+.calc-section { background: #ebf8ff; padding: 20px; border-radius: 10px; border: 1px solid #bee3f8; }
+.deduction-section { background: #fff5f5; padding: 20px; border-radius: 10px; border: 1px solid #fed7d7; }
+.auto-field { background-color: #edf2f7; font-weight: bold; color: #2d3748; cursor: not-allowed;}
+
+.total-container { 
+    display: flex; 
+    gap: 20px; 
+    margin-top: 25px; 
+    background: #2d3748; 
+    color: white; 
+    padding: 25px; 
+    border-radius: 10px; 
+    align-items: center;
+    flex-wrap: wrap; 
+}
+
+.remark-box { flex: 2; min-width: 250px; }
+.final-balance { flex: 1; text-align: right; min-width: 200px; }
+.final-balance h2 { margin-top: 5px; color: #48bb78; font-size: 2.2rem; white-space: nowrap; }
+
+button { 
+    width: 100%; padding: 18px; margin-top: 30px; background: #38a169; color: white; 
+    border: none; border-radius: 10px; font-size: 1.2rem; font-weight: bold; cursor: pointer; 
+}
+button:hover { background: #2f855a; }
+
+@media (max-width: 768px) {
+    .input-group { min-width: 100%; }
+    .total-container { flex-direction: column; align-items: flex-start; }
+    .final-balance { text-align: left; width: 100%; border-top: 1px solid #4a5568; padding-top: 15px; }
+}
