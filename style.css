@@ -97,3 +97,125 @@ button:hover { background: #2f855a; }
     .total-container { flex-direction: column; align-items: flex-start; }
     .final-balance { text-align: left; width: 100%; border-top: 1px solid #4a5568; padding-top: 15px; }
 }
+
+/* --- PDF Specific Styles --- */
+#pdf-content {
+    width: 794px; /* Standard A4 Width */
+    padding: 40px;
+    background: white;
+    color: #000;
+    margin: 0 auto;
+    font-family: Arial, sans-serif;
+}
+
+.pdf-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #1a2a6c;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+.pdf-header h1 {
+    color: #1a2a6c;
+    margin: 0;
+    font-size: 28px;
+    text-transform: uppercase;
+}
+
+.info-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+.info-table td {
+    padding: 8px;
+    border: 1px solid #e0e0e0;
+    font-size: 14px;
+}
+
+.info-label {
+    font-weight: bold;
+    background-color: #f9f9f9;
+    width: 30%;
+}
+
+.amount-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.amount-table th {
+    background-color: #1a2a6c;
+    color: white;
+    padding: 10px;
+    text-align: left;
+}
+
+.amount-table td {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+    text-align: right;
+}
+
+.deduction-row {
+    color: #e53e3e; /* Red color for deductions */
+}
+
+.total-row {
+    background-color: #38a169; /* Green background like your image */
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.signature-section {
+    margin-top: 50px;
+    text-align: right;
+}
+
+.sig-line {
+    border-top: 1px solid #000;
+    display: inline-block;
+    width: 200px;
+    margin-top: 10px;
+    text-align: center;
+}
+
+/* PDF Content Wrapper - Ise update karein */
+#pdf-content {
+    width: 794px;      /* A4 Width */
+    min-height: 1120px; /* A4 Height - Isse cutoff nahi hoga */
+    padding: 30px;
+    background: #ffffff;
+    color: #000;
+    margin: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    position: relative;
+    /* Is line ko dhyan se dekhein: Isse capturing smooth hogi */
+    display: flex;
+    flex-direction: column;
+}
+
+/* Table fixes taaki text kategi nahi */
+.info-table td, .amount-table td {
+    border: 1px solid #ddd !important;
+    padding: 10px !important;
+    font-size: 13px !important;
+}
+
+.total-row {
+    background-color: #38a169 !important;
+    color: white !important;
+    -webkit-print-color-adjust: exact; /* Colors print karne ke liye */
+}
+
+/* Niche ki khali jagah (footer/signature) ko fix karne ke liye */
+.signature-section {
+    margin-top: auto; /* Ise hamesha bottom mein rakhega */
+    padding-bottom: 50px;
+    text-align: right;
+}

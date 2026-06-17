@@ -6,10 +6,9 @@
     <title>ATC Entry System</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <!-- PWA Meta Tags -->
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1a2a6c">
-<link rel="apple-touch-icon" href="images/ATC_Logo.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1a2a6c">
+    <link rel="icon" type="image/png" href="images/ATC_Logo.png">
 </head>
 <body>
     <div class="container">
@@ -51,7 +50,7 @@
             </div>
             <!-- Row 5 -->
             <div class="form-row calc-section">
-                <div class="input-group"><label>Capacity (Ton)</label><input type="number" id="capacity" step="0.001" required></div>
+                <div class="input-group"><label>Weight/Capacity (Ton)</label><input type="number" id="capacity" step="0.001" required></div>
                 <div class="input-group"><label>Rate (Per Ton)</label><input type="number" id="rate" required></div>
                 <div class="input-group"><label>Freight Amount</label><input type="number" id="freight" readonly class="auto-field"></div>
             </div>
@@ -72,141 +71,89 @@
         </form>
     </div>
 
-    <!-- FIXED PDF TEMPLATE -->
-   <!-- FINAL PREMIUM PDF TEMPLATE -->
-<!-- FINAL FIXED: SINGLE PAGE PDF TEMPLATE -->
-<div id="pdf-wrapper" style="position: absolute; left: -9999px; top: 0;">
-    <div id="pdf-content" style="
-        width: 700px; 
-        padding: 30px; 
-        background-color: #ffffff;
-        background-image: url('images/Background.png');
-        background-repeat: no-repeat;
-        /* वाटरमार्क की पोजीशन नीचे */
-        background-position: center 95%; 
-        background-size: 60%;
-        color: #333; 
-        font-family: 'Segoe UI', Roboto, sans-serif; 
-        border: 2px solid #1a2a6c; 
-        box-sizing: border-box;
-        position: relative;
-        /* ऊँचाई कम की गई ताकि 1 पेज पर रहे */
-        height: auto;
-        min-height: 840px; 
-    ">
-        <!-- वाटरमार्क की Capacity (Opacity) -->
-        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.90); z-index: 0;"></div>
+    <!-- PDF TEMPLATE START (Updated for Fix) -->
+<!-- PDF TEMPLATE START (Alignment Fixed) -->
+<div id="pdf-wrapper" style="position: absolute; top: 0; left: 0; width: 794px; height: 1123px; overflow: hidden; pointer-events: none; opacity: 0; z-index: -1;">
+    <div id="pdf-content" style="width: 794px; padding: 40px; background: white; color: #333; font-family: 'Segoe UI', sans-serif; position: relative; box-sizing: border-box;">
+        
+        <!-- Watermark -->
+        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;">
+            <img src="images/Background.png" style="position: absolute; top: 30%; left: 15%; width: 70%; opacity: 0.08;">
+        </div>
 
         <div style="position: relative; z-index: 1;">
-            
-            <!-- Stylish Header -->
-            <div style="text-align: center; border-bottom: 3px solid #1a2a6c; padding-bottom: 15px; margin-bottom: 15px;">
-                <img src="images/ATC_Logo.png" alt="Logo" style="height: 60px; width: auto; margin-bottom: 5px;">
-                <h1 style="
-                    margin: 0; 
-                    color: #1a2a6c; 
-                    font-size: 28px; 
-                    text-transform: uppercase; 
-                    letter-spacing: 2px;
-                    font-weight: 900;
-                ">ATC CHALLAN RECEIPT</h1>
-                <div style="
-                    background: #f2994a; 
-                    color: white; 
-                    display: inline-block; 
-                    padding: 2px 15px; 
-                    border-radius: 15px; 
-                    font-size: 11px; 
-                    font-weight: bold; 
-                    margin-top: 5px;
-                    text-transform: uppercase;
-                ">This is a computer generated copy</div>
+            <!-- Header Section -->
+            <div style="text-align: center; border-bottom: 3px solid #1a2a6c; padding-bottom: 15px; margin-bottom: 20px;">
+                <img src="images/ATC_Logo.png" style="height: 60px; margin-bottom: 8px;">
+                <h1 style="margin: 0; color: #1a2a6c; font-size: 30px; text-transform: uppercase; font-weight: 900; letter-spacing: 2px;">ATC CHALLAN RECEIPT</h1>
+                <div style="background: #1a2a6c; color: white; display: inline-block; padding: 3px 15px; border-radius: 20px; font-size: 11px; margin-top: 5px;">Computer Generated Copy</div>
             </div>
 
-            <!-- Bill Details Grid -->
-            <table width="100%" style="border-collapse: collapse; font-size: 13px; margin-bottom: 15px;">
-                <tr style="background: #f8f9fa;">
-                    <td style="padding: 10px; border: 1px solid #ddd;"><b>Bill No:</b> <span id="p-bill" style="color: #1a2a6c; font-weight: bold;"></span></td>
-                    <td style="padding: 10px; border: 1px solid #ddd;" align="right"><b>Date:</b> <span id="p-date" style="font-weight: bold;"></span></td>
+            <!-- Details Table -->
+            <table width="100%" style="border-collapse: collapse; font-size: 14px; margin-bottom: 20px;">
+                <tr>
+                    <td style="padding: 12px; border: 1px solid #ddd; background: #f9f9f9;"><b>Bill No:</b> <span id="p-bill" style="color:#1a2a6c; font-weight:bold;"></span></td>
+                    <td style="padding: 12px; border: 1px solid #ddd;" align="right"><b>Date:</b> <span id="p-date"></span></td>
                 </tr>
                 <tr>
-                    <td style="padding: 10px; border: 1px solid #ddd;"><b>Lorry Number:</b> <b style="color: #d35400; font-size: 15px;" id="p-lorry"></b></td>
-                    <td style="padding: 10px; border: 1px solid #ddd;" align="right"><b>Party:</b> <span id="p-party" style="font-weight: bold;"></span></td>
+                    <td style="padding: 12px; border: 1px solid #ddd;"><b>Lorry No:</b> <b id="p-lorry" style="color:#d35400; font-size:16px;"></b></td>
+                    <td style="padding: 12px; border: 1px solid #ddd; background: #f9f9f9;" align="right"><b>Party:</b> <span id="p-party" style="font-weight:bold;"></span></td>
                 </tr>
-                <tr style="background: #f8f9fa;">
-                    <td style="padding: 10px; border: 1px solid #ddd;"><b>Route:</b> <span id="p-from"></span> <b style="color: #1a2a6c;">&rarr;</b> <span id="p-to"></span></td>
-                    <td style="padding: 10px; border: 1px solid #ddd;" align="right"><b>Material:</b> <span id="p-material" style="font-weight: bold;"></span></td>
+                <tr>
+                    <td style="padding: 12px; border: 1px solid #ddd; background: #f9f9f9;"><b>Driver No:</b> <span id="p-dContact"></span></td>
+                    <td style="padding: 12px; border: 1px solid #ddd;" align="right"><b>Owner No:</b> <span id="p-oContact"></span></td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px; border: 1px solid #ddd;"><b>Route:</b> <span id="p-from"></span> → <span id="p-to"></span></td>
+                    <td style="padding: 12px; border: 1px solid #ddd; background: #f9f9f9;" align="right"><b>Material:</b> <span id="p-material"></span></td>
                 </tr>
             </table>
 
             <!-- Financial Table -->
-            <table width="100%" style="border-collapse: collapse; font-size: 13px;">
+            <table width="100%" style="border-collapse: collapse; font-size: 14px; margin-bottom: 20px;">
                 <thead>
                     <tr style="background: #1a2a6c; color: white;">
-                        <th style="padding: 10px; text-align: left;">Description of Charges</th>
-                        <th style="padding: 10px; text-align: right;">Amount (INR)</th>
+                        <th style="padding: 12px; text-align: left; border: 1px solid #1a2a6c;">Description</th>
+                        <th style="padding: 12px; text-align: right; border: 1px solid #1a2a6c;">Details / Amount (INR)</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr style="border-bottom: 1px solid #eee;">
-                        <td style="padding: 10px;">Total Freight Charges (Calculated)</td>
-                        <td style="padding: 10px; text-align: right; font-weight: bold;" id="p-freight"></td>
-                    </tr>
-                    <tr style="color: #c0392b; border-bottom: 1px solid #eee;">
-                        <td style="padding: 8px;">Less: Transport Commission</td>
-                        <td style="padding: 8px; text-align: right;" id="p-comm"></td>
-                    </tr>
-                    <tr style="color: #c0392b; border-bottom: 1px solid #eee;">
-                        <td style="padding: 8px;">Less: RTGS / Bank Transfer Charges</td>
-                        <td style="padding: 8px; text-align: right;" id="p-rtgs"></td>
-                    </tr>
-                    <tr style="color: #c0392b; border-bottom: 1px solid #eee;">
-                        <td style="padding: 8px;">Less: Balance Cutting (Security Deposit)</td>
-                        <td style="padding: 8px; text-align: right;" id="p-cutting"></td>
-                    </tr>
-                    <tr style="color: #c0392b; border-bottom: 1px solid #eee;">
-                        <td style="padding: 8px;">Less: Material Shortage / Damage</td>
-                        <td style="padding: 8px; text-align: right;" id="p-shortage"></td>
-                    </tr>
-                    <tr style="background: #27ae60; color: white;">
-                        <td style="padding: 12px; font-size: 15px; font-weight: bold;">NET PAYABLE IN ACCOUNT</td>
-                        <td style="padding: 12px; font-size: 18px; font-weight: bold; text-align: right;" id="p-total"></td>
+                    <tr><td style="padding: 10px; border: 1px solid #eee;">Weight / Capacity</td><td align="right" style="padding: 10px; border: 1px solid #eee;"><span id="p-capacity"></span> Tons</td></tr>
+                    <tr><td style="padding: 10px; border: 1px solid #eee;">Rate (Per Ton)</td><td align="right" style="padding: 10px; border: 1px solid #eee;">₹ <span id="p-rate"></span></td></tr>
+                    <tr style="background: #fffde7; font-weight: bold;"><td style="padding: 10px; border: 1px solid #eee;">Total Freight Amount</td><td align="right" style="padding: 10px; border: 1px solid #eee;" id="p-freight"></td></tr>
+                    <tr style="color: #c0392b;"><td style="padding: 8px; border: 1px solid #eee;">Less: Commission</td><td align="right" style="padding: 8px; border: 1px solid #eee;" id="p-comm"></td></tr>
+                    <tr style="color: #c0392b;"><td style="padding: 8px; border: 1px solid #eee;">Less: RTGS Charge</td><td align="right" style="padding: 8px; border: 1px solid #eee;" id="p-rtgs"></td></tr>
+                    <tr style="color: #c0392b;"><td style="padding: 8px; border: 1px solid #eee;">Less: Cutting / Security</td><td align="right" style="padding: 8px; border: 1px solid #eee;" id="p-cutting"></td></tr>
+                    <tr style="color: #c0392b;"><td style="padding: 8px; border: 1px solid #eee;">Less: Shortage</td><td align="right" style="padding: 8px; border: 1px solid #eee;" id="p-shortage"></td></tr>
+                    <tr style="background: #27ae60; color: white; font-size: 20px;">
+                        <td style="padding: 15px; border: 1px solid #27ae60; font-weight: 900;">NET PAYABLE</td>
+                        <td align="right" style="padding: 15px; border: 1px solid #27ae60; font-weight: 900;" id="p-total"></td>
                     </tr>
                 </tbody>
             </table>
 
-            <!-- Remark Section -->
-            <div style="margin-top: 15px; padding: 10px; background: #fffdf9; border: 1px dashed #f2994a; border-left: 5px solid #f2994a;">
-                <b style="color: #1a2a6c; font-size: 11px; text-transform: uppercase;">Note / Remark:</b><br>
-                <span id="p-remark" style="font-style: italic; color: #555; font-size: 12px;"></span>
+            <!-- Remark -->
+            <div style="padding: 15px; background: #fffdf9; border: 1px dashed #f2994a; border-left: 5px solid #f2994a; font-size: 13px; margin-bottom: 30px;">
+                <b>Remark:</b> <span id="p-remark"></span>
             </div>
 
-            <!-- Signature Area -->
-            <div style="margin-top: 35px; position: relative;">
-                <div style="float: right; width: 220px; text-align: center;">
-                    <img src="images/sign.png" id="p-sign" style="width: 120px; height: auto; margin-bottom: -12px; position: relative; z-index: 2;">
+            <!-- Signature -->
+            <div style="margin-top: 60px;">
+                <div style="float: right; width: 200px; text-align: center;">
+                    <img src="images/sign.png" style="width: 120px; margin-bottom: -10px;">
                     <div style="border-top: 2px solid #1a2a6c; padding-top: 5px;">
-                        <b style="font-size: 13px; color: #1a2a6c;">Authorized Signature</b>
-                        <p style="margin: 0; font-size: 9px; color: #7f8c8d;">ATC Transport Management</p>
+                        <b style="color: #1a2a6c;">Authorized Signature</b>
                     </div>
                 </div>
                 <div style="clear: both;"></div>
             </div>
-            
-            <!-- Footer -->
-            <div style="margin-top: 30px; text-align: center; color: #999; font-size: 10px; border-top: 1px solid #eee; padding-top: 8px;">
-                Thank you for your business! | Generated via ATC Billing System
+
+            <div style="margin-top: 50px; text-align: center; color: #999; font-size: 10px; border-top: 1px solid #eee; padding-top: 10px;">
+                Thank you for your business! | Generated via ATC Management System
             </div>
         </div>
     </div>
 </div>
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js');
-    });
-  }
-</script>
     <script src="script.js"></script>
 </body>
 </html>
