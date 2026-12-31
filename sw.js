@@ -1,4 +1,4 @@
-const cacheName = 'atc-v2'; // Updated version
+const cacheName = 'atc-v5'; // Updated version
 const staticAssets = [
   './',
   './index.html',
@@ -12,12 +12,8 @@ self.addEventListener('install', async e => {
   self.skipWaiting(); // Force activation
 });
 
+// Pehle network, offline ho to cache: naye update turant dikhenge
 self.addEventListener('fetch', e => {
-  e.respondWith(
-    (async () => {
-      const cache = await caches.open(cacheName);
-      const res = await cache.match(e.request);
-      return res || fetch(e.request);
-    })()
-  );
+  if (e.request.method !== 'GET') return;
+  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
 });

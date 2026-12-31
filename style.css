@@ -1,221 +1,45 @@
-/* --- 1. Basic Reset & Box Model --- */
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body { 
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
-    background-color: #f0f2f5; 
-    padding: 15px; 
-    color: #333; 
-    line-height: 1.5;
-}
-
-.container { 
-    max-width: 1000px; 
-    margin: 20px auto; 
-    background: #ffffff; 
-    padding: 25px; 
-    border-radius: 12px; 
-    box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
-}
-
-header { 
-    text-align: center; 
-    border-bottom: 3px solid #3498db; 
-    margin-bottom: 25px; 
-    padding-bottom: 15px; 
-}
-
-header h1 { 
-    color: #2c3e50; 
-    font-size: 1.8rem; 
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
-.form-row { 
-    display: flex; 
-    gap: 15px; 
-    margin-bottom: 20px; 
-    flex-wrap: wrap; 
-}
-
-.input-group { 
-    flex: 1; 
-    min-width: 280px; 
-    display: flex; 
-    flex-direction: column; 
-}
-
-label { 
-    font-weight: 600; 
-    margin-bottom: 6px; 
-    font-size: 14px; 
-    color: #444; 
-}
-
-input, textarea { 
-    padding: 12px; 
-    border: 1px solid #cbd5e0; 
-    border-radius: 8px; 
-    font-size: 16px; 
-    transition: all 0.2s;
-    width: 100%; 
-}
-
-.calc-section { background: #ebf8ff; padding: 20px; border-radius: 10px; border: 1px solid #bee3f8; }
-.deduction-section { background: #fff5f5; padding: 20px; border-radius: 10px; border: 1px solid #fed7d7; }
-.auto-field { background-color: #edf2f7; font-weight: bold; color: #2d3748; cursor: not-allowed;}
-
-.total-container { 
-    display: flex; 
-    gap: 20px; 
-    margin-top: 25px; 
-    background: #2d3748; 
-    color: white; 
-    padding: 25px; 
-    border-radius: 10px; 
-    align-items: center;
-    flex-wrap: wrap; 
-}
-
-.remark-box { flex: 2; min-width: 250px; }
-.final-balance { flex: 1; text-align: right; min-width: 200px; }
-.final-balance h2 { margin-top: 5px; color: #48bb78; font-size: 2.2rem; white-space: nowrap; }
-
-button { 
-    width: 100%; padding: 18px; margin-top: 30px; background: #38a169; color: white; 
-    border: none; border-radius: 10px; font-size: 1.2rem; font-weight: bold; cursor: pointer; 
-}
-button:hover { background: #2f855a; }
-
-@media (max-width: 768px) {
-    .input-group { min-width: 100%; }
-    .total-container { flex-direction: column; align-items: flex-start; }
-    .final-balance { text-align: left; width: 100%; border-top: 1px solid #4a5568; padding-top: 15px; }
-}
-
-/* --- PDF Specific Styles --- */
-#pdf-content {
-    width: 794px; /* Standard A4 Width */
-    padding: 40px;
-    background: white;
-    color: #000;
-    margin: 0 auto;
-    font-family: Arial, sans-serif;
-}
-
-.pdf-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 2px solid #1a2a6c;
-    padding-bottom: 10px;
-    margin-bottom: 20px;
-}
-
-.pdf-header h1 {
-    color: #1a2a6c;
-    margin: 0;
-    font-size: 28px;
-    text-transform: uppercase;
-}
-
-.info-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 20px;
-}
-
-.info-table td {
-    padding: 8px;
-    border: 1px solid #e0e0e0;
-    font-size: 14px;
-}
-
-.info-label {
-    font-weight: bold;
-    background-color: #f9f9f9;
-    width: 30%;
-}
-
-.amount-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.amount-table th {
-    background-color: #1a2a6c;
-    color: white;
-    padding: 10px;
-    text-align: left;
-}
-
-.amount-table td {
-    padding: 10px;
-    border-bottom: 1px solid #eee;
-    text-align: right;
-}
-
-.deduction-row {
-    color: #e53e3e; /* Red color for deductions */
-}
-
-.total-row {
-    background-color: #38a169; /* Green background like your image */
-    color: white;
-    font-size: 20px;
-    font-weight: bold;
-}
-
-.signature-section {
-    margin-top: 50px;
-    text-align: right;
-}
-
-.sig-line {
-    border-top: 1px solid #000;
-    display: inline-block;
-    width: 200px;
-    margin-top: 10px;
-    text-align: center;
-}
-
-/* PDF Content Wrapper - Ise update karein */
-#pdf-content {
-    width: 794px;      /* A4 Width */
-    min-height: 1120px; /* A4 Height - Isse cutoff nahi hoga */
-    padding: 30px;
-    background: #ffffff;
-    color: #000;
-    margin: 0;
-    box-sizing: border-box;
-    font-family: 'Segoe UI', Arial, sans-serif;
-    position: relative;
-    /* Is line ko dhyan se dekhein: Isse capturing smooth hogi */
-    display: flex;
-    flex-direction: column;
-}
-
-/* Table fixes taaki text kategi nahi */
-.info-table td, .amount-table td {
-    border: 1px solid #ddd !important;
-    padding: 10px !important;
-    font-size: 13px !important;
-}
-
-.total-row {
-    background-color: #38a169 !important;
-    color: white !important;
-    -webkit-print-color-adjust: exact; /* Colors print karne ke liye */
-}
-
-/* Niche ki khali jagah (footer/signature) ko fix karne ke liye */
-.signature-section {
-    margin-top: auto; /* Ise hamesha bottom mein rakhega */
-    padding-bottom: 50px;
-    text-align: right;
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font: 13px Roboto, Arial, sans-serif; background: #e5e7eb; color: #111827; padding: 12px; }
+.container { max-width: 794px; margin: auto; background: #fff; padding: 40px 48px; }
+input { font: inherit; font-size: 16px; color: inherit; border: 0; border-bottom: 1px dashed #94a3b8; background: transparent; width: 100%; min-width: 0; padding: 3px 0; }
+input[readonly] { border: 0; }
+input:focus-visible, button:focus-visible { outline: 2px solid #1f3a8a; }
+.caps { text-transform: uppercase; }
+.meta input { width: 140px; }
+.basis { display: flex; gap: 8px; align-items: center; }
+.settle td.less input, .freight input { text-align: right; }
+.freight input { font-weight: bold; }
+td input[type="text"]#advanceBy { width: 140px; }
+button { width: 100%; margin-top: 30px; padding: 16px; background: #1f3a8a; color: #fff; border: 0; font: bold 16px Roboto, Arial, sans-serif; cursor: pointer; }
+/* --- PDF bill --- */
+#pdf-wrapper{position:absolute;top:0;left:0;width:794px;height:1122px;overflow:hidden;opacity:0;z-index:-1;pointer-events:none}
+#pdf-content{width:794px;height:1120px;padding:70px 68px 40px;background:#fff;color:#111827;font:13px Roboto,Arial,sans-serif;display:flex;flex-direction:column}
+.head{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:16px;border-bottom:3px solid #1f3a8a}
+.head h1{color:#1f3a8a;font-size:30px}.head p{color:#4b5563;font-weight:bold;letter-spacing:1px}
+.meta{text-align:right}
+.info{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;border-top:1px solid #cbd5e1;border-left:1px solid #cbd5e1}
+.info>div,.info>label{padding:9px 12px;border-right:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1}
+.info small{display:block;color:#4b5563;font-weight:bold}.info b{font-size:15px}
+h3{font-size:15px;color:#1f3a8a;margin:22px 0 14px;padding-bottom:6px;border-bottom:1px solid #cbd5e1}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #cbd5e1;padding:12px}
+th{background:#1f3a8a;color:#fff;text-align:right}
+th:first-child,td:first-child{text-align:left}
+.freight td{text-align:center}.freight td:last-child,.settle td:last-child{text-align:right}
+.settle td:last-child{width:28%}.settle td.less{color:#991b1b}
+.strong td{font-weight:bold;background:#f1f5f9}
+.settle tfoot td{background:#eff6ff;color:#1f3a8a;font-size:16px;font-weight:bold;border-top:2px solid #1f3a8a;border-bottom:2px solid #1f3a8a}
+.words{margin-top:20px;padding:13px 16px;background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #1f3a8a}
+.signs{display:flex;justify-content:space-between;margin-top:110px}
+.signs span{width:230px;text-align:center;font-weight:bold;border-top:1px solid #000;padding-top:8px}
+.signs span:first-child{text-align:left}
+#pdf-content footer{display:flex;justify-content:space-between;color:#6b7280;font-size:11px;margin-top:auto}
+@media (max-width: 600px) {
+  .container { padding: 20px 14px; }
+  .container .head { flex-direction: column; align-items: flex-start; }
+  .container .meta { text-align: left; margin-top: 10px; }
+  .container .info { grid-template-columns: 1fr; }
+  .container th, .container td { padding: 8px 4px; }
+  .container .freight { font-size: 10px; }
+  .container .freight input { font-size: 11px; }
 }

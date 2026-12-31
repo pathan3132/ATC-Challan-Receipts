@@ -3,8 +3,8 @@
   "short_name": "ATC Bill",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#1a2a6c",
-  "theme_color": "#1a2a6c",
+  "background_color": "#1f3a8a",
+  "theme_color": "#1f3a8a",
   "icons": [
     {
       "src": "images/ATC_Logo.png",

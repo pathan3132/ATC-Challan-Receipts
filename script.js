@@ -1,149 +1,145 @@
 const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwHueTkIIyoi-8jcuQpjJeXoy8b6C_59qLCOiaELA9GX6Z62JGp-_cyBANFIIfZYoU/exec"; 
 
-window.onload = function() {
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value) || 0;
+const round = n => Math.round(n * 100) / 100;
+const formatINR = n => new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+let saved = false; // PDF fail hone par dobara Sheet me entry na ho
+
+window.onload = function () {
+    const d = new Date();
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    $('date').value = d.toISOString().slice(0, 10);
     fetchNextBillNumber();
-    document.getElementById('date').valueAsDate = new Date();
+    updateBalance();
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 };
 
 async function fetchNextBillNumber() {
     try {
-        const response = await fetch(WEB_APP_URL);
-        const nextId = await response.text();
-        document.getElementById('billNo').value = nextId;
+        const res = await fetch(WEB_APP_URL);
+        const id = (await res.text()).trim();
+        if (!res.ok || !id || id.length > 30 || id.startsWith('<')) throw new Error('Invalid bill number');
+        $('billNo').value = id;
     } catch (err) {
-        document.getElementById('billNo').value = "ATC-1001"; 
+        // Fixed number se duplicate bill banta tha, isliye haath se bharein
+        $('billNo').value = '';
+        $('billNo').readOnly = false;
+        $('billNo').placeholder = 'Bill number likhein';
     }
 }
 
-function formatINR(amount) {
-    return new Intl.NumberFormat('en-IN', {
-        maximumFractionDigits: 2,
-        minimumFractionDigits: 2
-    }).format(amount);
-}
-
 function updateBalance() {
-    const cap = parseFloat(document.getElementById('capacity').value) || 0;
-    const rate = parseFloat(document.getElementById('rate').value) || 0;
-    const freight = cap * rate;
-    document.getElementById('freight').value = freight.toFixed(2);
-
-    const comm = parseFloat(document.getElementById('comm').value) || 0;
-    const rtgs = parseFloat(document.getElementById('rtgs').value) || 0;
-    const cutting = parseFloat(document.getElementById('cutting').value) || 0;
-    const shortage = parseFloat(document.getElementById('shortage').value) || 0;
-
-    const netAccount = freight - (comm + rtgs + cutting + shortage);
-    document.getElementById('inAccountDisplay').innerText = "₹ " + formatINR(netAccount);
-    return { freight, netAccount, cap, rate };
+    const cap = num('capacity'), rate = num('rate');
+    const freight = round(cap * rate);
+    const deductions = [
+        ['Commission' + ($('material').value ? ` (${$('material').value})` : ''), num('comm')],
+        ['Old Commission', num('oldComm')],
+        ['TDS', num('tds')],
+        ['Advance Paid' + ($('advanceBy').value ? ` (${$('advanceBy').value})` : ''), num('advance')]
+    ];
+    const total = round(deductions.reduce((sum, d) => sum + d[1], 0));
+    const balance = round(freight - total);
+    $('freight').value = formatINR(freight);
+    $('f-lorry').textContent = $('lorryNo').value.toUpperCase();
+    $('f-rate').textContent = formatINR(rate);
+    $('f-qty').textContent = cap;
+    $('f-total').textContent = formatINR(freight);
+    $('f-deductions').textContent = formatINR(total);
+    $('f-words').textContent = amountInWords(balance);
+    $('inAccountDisplay').innerText = '₹ ' + formatINR(balance);
+    return { cap, rate, freight, deductions, total, balance };
 }
 
-document.querySelectorAll('input[type="number"]').forEach(el => {
-    el.addEventListener('input', updateBalance);
-});
+function words(n) {
+    const one = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+    const ten = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+    if (n < 20) return one[n];
+    if (n < 100) return (ten[Math.floor(n / 10)] + ' ' + one[n % 10]).trim();
+    for (const [v, name] of [[10000000, 'Crore'], [100000, 'Lakh'], [1000, 'Thousand'], [100, 'Hundred']]) {
+        if (n >= v) return (words(Math.floor(n / v)) + ' ' + name + ' ' + words(n % v)).trim();
+    }
+}
 
-document.getElementById('atcForm').addEventListener('submit', async function(e) {
+function amountInWords(amount) {
+    const paise = Math.round(Math.abs(amount) * 100);
+    const r = Math.floor(paise / 100), p = paise % 100;
+    return (amount < 0 ? 'Minus ' : '') + 'Rupees ' + (words(r) || 'Zero') + (p ? ' and ' + words(p) + ' Paise' : '') + ' Only.';
+}
+
+$('atcForm').addEventListener('input', updateBalance);
+
+$('atcForm').addEventListener('submit', async function (e) {
     e.preventDefault();
-    const btn = document.getElementById('submitBtn');
-    const calc = updateBalance();
+    const btn = $('submitBtn');
+    const c = updateBalance();
+    if (!$('billNo').value.trim() || $('billNo').value === 'Loading...') return alert('Bill number abhi nahi hai.');
+    if (c.balance < 0 && !confirm('Balance minus me hai. Phir bhi save karein?')) return;
 
-    const data = {
-        billNo: document.getElementById('billNo').value,
-        date: document.getElementById('date').value,
-        lorryNo: document.getElementById('lorryNo').value,
-        dContact: document.getElementById('dContact').value || "N/A",
-        oContact: document.getElementById('oContact').value || "N/A",
-        from: document.getElementById('from').value,
-        to: document.getElementById('to').value,
-        party: document.getElementById('party').value,
-        material: document.getElementById('material').value || "N/A",
-        capacity: calc.cap,
-        rate: calc.rate,
-        freight: calc.freight.toFixed(2),
-        comm: document.getElementById('comm').value || 0,
-        rtgs: document.getElementById('rtgs').value || 0,
-        cutting: document.getElementById('cutting').value || 0,
-        shortage: document.getElementById('shortage').value || 0,
-        inAccount: calc.netAccount.toFixed(2),
-        remark: document.getElementById('remark').value || "N/A"
+    const data = {};
+    ['billNo', 'date', 'lorryNo', 'party', 'material', 'advanceBy']
+        .forEach(id => data[id] = $(id).value.trim() || 'N/A');
+    ['comm', 'oldComm', 'tds', 'advance'].forEach(id => data[id] = num(id));
+    Object.assign(data, { dContact: 'N/A', oContact: 'N/A', from: 'N/A', to: 'N/A', remark: 'N/A', rtgs: 0, cutting: 0, shortage: 0, lorryNo: data.lorryNo.toUpperCase(), capacity: c.cap, rate: c.rate, freight: c.freight.toFixed(2), inAccount: c.balance.toFixed(2) });
+
+    const set = (id, text) => $(id).textContent = text;
+    set('p-bill', data.billNo);
+    set('p-date', new Date(data.date + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }));
+    set('p-lorry', data.lorryNo);
+    set('p-lorry2', data.lorryNo);
+    set('p-party', data.party);
+    set('p-material', data.material);
+    set('p-basis', `₹${c.rate.toLocaleString('en-IN')} × ${c.cap}`);
+    set('p-rate', formatINR(c.rate));
+    set('p-capacity', c.cap);
+    set('p-freight', formatINR(c.freight));
+    set('p-total', '₹ ' + formatINR(c.balance));
+    set('p-words', amountInWords(c.balance));
+    set('p-footer', `ATC TRANSPORT — Freight Memo (${data.lorryNo})`);
+
+    const tbody = $('p-deductions');
+    tbody.textContent = '';
+    const row = (label, value, strong) => {
+        const tr = tbody.insertRow();
+        if (strong) tr.className = 'strong';
+        tr.insertCell().textContent = label;
+        const cell = tr.insertCell();
+        cell.textContent = value;
+        if (value.startsWith('−')) cell.className = 'less';
     };
+    row('Total Freight Amount', formatINR(c.freight), true);
+    c.deductions.forEach(d => row('Less: ' + d[0], '− ' + formatINR(d[1])));
+    row('Total Deductions & Advance', formatINR(c.total), true);
 
-    // Mapping to PDF Template
-    document.getElementById('p-bill').innerText = data.billNo;
-    document.getElementById('p-date').innerText = data.date;
-    document.getElementById('p-lorry').innerText = data.lorryNo;
-    document.getElementById('p-dContact').innerText = data.dContact;
-    document.getElementById('p-oContact').innerText = data.oContact;
-    document.getElementById('p-party').innerText = data.party;
-    document.getElementById('p-from').innerText = data.from;
-    document.getElementById('p-to').innerText = data.to;
-    document.getElementById('p-material').innerText = data.material;
-    document.getElementById('p-capacity').innerText = data.capacity;
-    document.getElementById('p-rate').innerText = formatINR(data.rate);
-    document.getElementById('p-freight').innerText = formatINR(data.freight);
-    document.getElementById('p-comm').innerText = formatINR(data.comm);
-    document.getElementById('p-rtgs').innerText = formatINR(data.rtgs);
-    document.getElementById('p-cutting').innerText = formatINR(data.cutting);
-    document.getElementById('p-shortage').innerText = formatINR(data.shortage);
-    document.getElementById('p-total').innerText = formatINR(data.inAccount);
-    document.getElementById('p-remark').innerText = data.remark;
-
-    btn.innerText = "Processing...";
     btn.disabled = true;
-
+    btn.innerText = 'Processing...';
+    const wrapper = $('pdf-wrapper');
     try {
-        // --- 1. SEND DATA TO GOOGLE SHEET ---
-        // Ye part pehle missing tha
-        const sheetResponse = await fetch(WEB_APP_URL, {
-            method: 'POST',
-            body: JSON.stringify(data)
-        });
-
-        if (!sheetResponse.ok) throw new Error('Sheet Save Failed');
-
-        // --- 2. GENERATE AND DOWNLOAD PDF ---
-        const opt = {
+        if (!saved) {
+            const res = await fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify(data) });
+            if (!res.ok) throw new Error('Sheet Save Failed');
+            saved = true;
+        }
+        await document.fonts.ready;
+        window.scrollTo(0, 0);
+        wrapper.style.opacity = '1';
+        wrapper.style.zIndex = '9999';
+        await html2pdf().set({
             margin: 0,
-            filename: `ATC_${data.billNo}.pdf`,
+            filename: `ATC Transport Bill - ${data.lorryNo.replace(/[^A-Z0-9]/g, '')}.pdf`,
             image: { type: 'jpeg', quality: 0.98 },
-            html2canvas: { 
-                scale: 2, 
-                useCORS: true, 
-                logging: false,
-                letterRendering: true,
-                scrollY: 0,
-                scrollX: 0
-            },
-            jsPDF: { 
-                unit: 'px', 
-                format: [794, 1123], 
-                orientation: 'portrait',
-                putOnlyUsedFonts: true
-            }
-        };
-
-        const element = document.getElementById('pdf-content');
-        const wrapper = document.getElementById('pdf-wrapper');
-        
-        // Temporarily make it visible for capture
-        wrapper.style.opacity = "1";
-        wrapper.style.zIndex = "9999";
-        wrapper.style.pointerEvents = "auto";
-
-        await html2pdf().set(opt).from(element).save();
-
-        // Hide it back
-        wrapper.style.opacity = "0";
-        wrapper.style.zIndex = "-1";
-        wrapper.style.pointerEvents = "none";
-        
-        alert("Success: Saved to Sheet & PDF Downloaded!");
-        location.reload(); 
-
+            html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0 },
+            jsPDF: { unit: 'px', format: [794, 1123], orientation: 'portrait', hotfixes: ['px_scaling'] }
+        }).from($('pdf-content')).save();
+        alert('Success: Saved to Sheet & PDF Downloaded!');
+        location.reload();
     } catch (err) {
         console.error(err);
-        alert("Error: Data could not be saved or PDF failed!");
+        alert(saved ? 'Data save ho gaya, PDF nahi bana. Button dobara dabayein.' : 'Error: Data save nahi hua.');
         btn.disabled = false;
-        btn.innerText = "Save Data & Download PDF";
+        btn.innerText = saved ? 'Download PDF' : 'Save Data & Download PDF';
+    } finally {
+        wrapper.style.opacity = '0';
+        wrapper.style.zIndex = '-1';
     }
 });

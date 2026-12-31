@@ -4,156 +4,53 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ATC Entry System</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap">
     <link rel="stylesheet" href="style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#1a2a6c">
+    <meta name="theme-color" content="#1f3a8a">
     <link rel="icon" type="image/png" href="images/ATC_Logo.png">
 </head>
 <body>
     <div class="container">
-        <header>
-            <h1>ATC Bill Entry Form</h1>
-            <p>Advance Transport Challan Management</p>
-        </header>
-
-        <form id="atcForm">
-            <!-- Row 1 -->
-            <div class="form-row">
-                <div class="input-group">
-                    <label>Bill Number (Auto)</label>
-                    <input type="text" id="billNo" value="Loading..." readonly class="auto-field">
-                </div>
-                <div class="input-group">
-                    <label>Date</label>
-                    <input type="date" id="date" required>
-                </div>
-            </div>
-            <!-- Row 2 -->
-            <div class="form-row">
-                <div class="input-group">
-                    <label>Lorry No</label>
-                    <input type="text" id="lorryNo" placeholder="MH 30 HG 3223" required style="text-transform: uppercase;">
-                </div>
-                <div class="input-group"><label>Driver Contact</label><input type="number" id="dContact"></div>
-                <div class="input-group"><label>Owner Contact</label><input type="number" id="oContact"></div>
-            </div>
-            <!-- Row 3 -->
-            <div class="form-row">
-                <div class="input-group"><label>From (Origin)</label><input type="text" id="from" required></div>
-                <div class="input-group"><label>To (Destination)</label><input type="text" id="to" required></div>
-            </div>
-            <!-- Row 4 -->
-            <div class="form-row">
-                <div class="input-group"><label>Party Name</label><input type="text" id="party" required></div>
-                <div class="input-group"><label>Material Name</label><input type="text" id="material"></div>
-            </div>
-            <!-- Row 5 -->
-            <div class="form-row calc-section">
-                <div class="input-group"><label>Weight/Capacity (Ton)</label><input type="number" id="capacity" step="0.001" required></div>
-                <div class="input-group"><label>Rate (Per Ton)</label><input type="number" id="rate" required></div>
-                <div class="input-group"><label>Freight Amount</label><input type="number" id="freight" readonly class="auto-field"></div>
-            </div>
-            <!-- Row 6 -->
-            <div class="form-row deduction-section">
-                <div class="input-group"><label>Commission</label><input type="number" id="comm" value="0"></div>
-                <div class="input-group"><label>RTGS Charge</label><input type="number" id="rtgs" value="0"></div>
-                <div class="input-group"><label>Cutting</label><input type="number" id="cutting" value="0"></div>
-                <div class="input-group"><label>Shortage</label><input type="number" id="shortage" value="0"></div>
-            </div>
-
-            <div class="total-container">
-                <div class="remark-box"><label>Remark</label><textarea id="remark" rows="2"></textarea></div>
-                <div class="final-balance"><span>Net Payable:</span><h2 id="inAccountDisplay">₹ 0</h2></div>
-            </div>
-
-            <button type="submit" id="submitBtn">Save Data & Download PDF</button>
-        </form>
-    </div>
-
-    <!-- PDF TEMPLATE START (Updated for Fix) -->
-<!-- PDF TEMPLATE START (Alignment Fixed) -->
-<div id="pdf-wrapper" style="position: absolute; top: 0; left: 0; width: 794px; height: 1123px; overflow: hidden; pointer-events: none; opacity: 0; z-index: -1;">
-    <div id="pdf-content" style="width: 794px; padding: 40px; background: white; color: #333; font-family: 'Segoe UI', sans-serif; position: relative; box-sizing: border-box;">
-        
-        <!-- Watermark -->
-        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;">
-            <img src="images/Background.png" style="position: absolute; top: 30%; left: 15%; width: 70%; opacity: 0.08;">
-        </div>
-
-        <div style="position: relative; z-index: 1;">
-            <!-- Header Section -->
-            <div style="text-align: center; border-bottom: 3px solid #1a2a6c; padding-bottom: 15px; margin-bottom: 20px;">
-                <img src="images/ATC_Logo.png" style="height: 60px; margin-bottom: 8px;">
-                <h1 style="margin: 0; color: #1a2a6c; font-size: 30px; text-transform: uppercase; font-weight: 900; letter-spacing: 2px;">ATC CHALLAN RECEIPT</h1>
-                <div style="background: #1a2a6c; color: white; display: inline-block; padding: 3px 15px; border-radius: 20px; font-size: 11px; margin-top: 5px;">Computer Generated Copy</div>
-            </div>
-
-            <!-- Details Table -->
-            <table width="100%" style="border-collapse: collapse; font-size: 14px; margin-bottom: 20px;">
-                <tr>
-                    <td style="padding: 12px; border: 1px solid #ddd; background: #f9f9f9;"><b>Bill No:</b> <span id="p-bill" style="color:#1a2a6c; font-weight:bold;"></span></td>
-                    <td style="padding: 12px; border: 1px solid #ddd;" align="right"><b>Date:</b> <span id="p-date"></span></td>
-                </tr>
-                <tr>
-                    <td style="padding: 12px; border: 1px solid #ddd;"><b>Lorry No:</b> <b id="p-lorry" style="color:#d35400; font-size:16px;"></b></td>
-                    <td style="padding: 12px; border: 1px solid #ddd; background: #f9f9f9;" align="right"><b>Party:</b> <span id="p-party" style="font-weight:bold;"></span></td>
-                </tr>
-                <tr>
-                    <td style="padding: 12px; border: 1px solid #ddd; background: #f9f9f9;"><b>Driver No:</b> <span id="p-dContact"></span></td>
-                    <td style="padding: 12px; border: 1px solid #ddd;" align="right"><b>Owner No:</b> <span id="p-oContact"></span></td>
-                </tr>
-                <tr>
-                    <td style="padding: 12px; border: 1px solid #ddd;"><b>Route:</b> <span id="p-from"></span> → <span id="p-to"></span></td>
-                    <td style="padding: 12px; border: 1px solid #ddd; background: #f9f9f9;" align="right"><b>Material:</b> <span id="p-material"></span></td>
-                </tr>
-            </table>
-
-            <!-- Financial Table -->
-            <table width="100%" style="border-collapse: collapse; font-size: 14px; margin-bottom: 20px;">
-                <thead>
-                    <tr style="background: #1a2a6c; color: white;">
-                        <th style="padding: 12px; text-align: left; border: 1px solid #1a2a6c;">Description</th>
-                        <th style="padding: 12px; text-align: right; border: 1px solid #1a2a6c;">Details / Amount (INR)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td style="padding: 10px; border: 1px solid #eee;">Weight / Capacity</td><td align="right" style="padding: 10px; border: 1px solid #eee;"><span id="p-capacity"></span> Tons</td></tr>
-                    <tr><td style="padding: 10px; border: 1px solid #eee;">Rate (Per Ton)</td><td align="right" style="padding: 10px; border: 1px solid #eee;">₹ <span id="p-rate"></span></td></tr>
-                    <tr style="background: #fffde7; font-weight: bold;"><td style="padding: 10px; border: 1px solid #eee;">Total Freight Amount</td><td align="right" style="padding: 10px; border: 1px solid #eee;" id="p-freight"></td></tr>
-                    <tr style="color: #c0392b;"><td style="padding: 8px; border: 1px solid #eee;">Less: Commission</td><td align="right" style="padding: 8px; border: 1px solid #eee;" id="p-comm"></td></tr>
-                    <tr style="color: #c0392b;"><td style="padding: 8px; border: 1px solid #eee;">Less: RTGS Charge</td><td align="right" style="padding: 8px; border: 1px solid #eee;" id="p-rtgs"></td></tr>
-                    <tr style="color: #c0392b;"><td style="padding: 8px; border: 1px solid #eee;">Less: Cutting / Security</td><td align="right" style="padding: 8px; border: 1px solid #eee;" id="p-cutting"></td></tr>
-                    <tr style="color: #c0392b;"><td style="padding: 8px; border: 1px solid #eee;">Less: Shortage</td><td align="right" style="padding: 8px; border: 1px solid #eee;" id="p-shortage"></td></tr>
-                    <tr style="background: #27ae60; color: white; font-size: 20px;">
-                        <td style="padding: 15px; border: 1px solid #27ae60; font-weight: 900;">NET PAYABLE</td>
-                        <td align="right" style="padding: 15px; border: 1px solid #27ae60; font-weight: 900;" id="p-total"></td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <!-- Remark -->
-            <div style="padding: 15px; background: #fffdf9; border: 1px dashed #f2994a; border-left: 5px solid #f2994a; font-size: 13px; margin-bottom: 30px;">
-                <b>Remark:</b> <span id="p-remark"></span>
-            </div>
-
-            <!-- Signature -->
-            <div style="margin-top: 60px;">
-                <div style="float: right; width: 200px; text-align: center;">
-                    <img src="images/sign.png" style="width: 120px; margin-bottom: -10px;">
-                    <div style="border-top: 2px solid #1a2a6c; padding-top: 5px;">
-                        <b style="color: #1a2a6c;">Authorized Signature</b>
-                    </div>
-                </div>
-                <div style="clear: both;"></div>
-            </div>
-
-            <div style="margin-top: 50px; text-align: center; color: #999; font-size: 10px; border-top: 1px solid #eee; padding-top: 10px;">
-                Thank you for your business! | Generated via ATC Management System
-            </div>
-        </div>
-    </div>
+<form id="atcForm">
+<div class="head"><div><h1>ATC TRANSPORT</h1><p>TRANSPORT BILL / FREIGHT MEMO</p></div>
+<div class="meta"><label>Date: <input type="date" id="date" aria-label="date" required></label><label>Bill No.: <input type="text" id="billNo" aria-label="billNo" value="Loading..." readonly></label></div></div>
+<div class="info">
+<label><small>VEHICLE NUMBER</small><input type="text" id="lorryNo" aria-label="lorryNo" placeholder="HR 73 B - 8768" required class="caps"></label>
+<label><small>TRANSPORT / PARTY</small><input type="text" id="party" aria-label="party" value="ATC TRANSPORT" required></label>
+<label><small>MATERIAL / COMMODITY</small><input type="text" id="material" aria-label="material" placeholder="Rice"></label>
+<div><small>BILLING BASIS (₹ RATE × QTY)</small><span class="basis"><input type="number" id="rate" aria-label="rate" min="0" step="any" placeholder="Rate" required>×<input type="number" id="capacity" aria-label="capacity" min="0" step="any" placeholder="Qty" required></span></div></div>
+<h3>FREIGHT DETAILS</h3>
+<table class="freight"><tr><th>PARTICULARS</th><th>VEHICLE NO.</th><th>RATE (₹)</th><th>QTY / UNITS</th><th>AMOUNT (₹)</th></tr>
+<tr><td><b>Total Freight Charges</b></td><td id="f-lorry"></td><td id="f-rate"></td><td id="f-qty"></td><td><input type="text" id="freight" aria-label="freight" readonly></td></tr></table>
+<h3>DEDUCTIONS &amp; PAYMENT SETTLEMENT</h3>
+<table class="settle"><thead><tr><th>PARTICULARS</th><th>AMOUNT (₹)</th></tr></thead><tbody>
+<tr class="strong"><td>Total Freight Amount</td><td id="f-total">0.00</td></tr>
+<tr><td>Less: Commission</td><td class="less"><input type="number" id="comm" aria-label="comm" min="0" step="any" value="0"></td></tr><tr><td>Less: Old Commission</td><td class="less"><input type="number" id="oldComm" aria-label="oldComm" min="0" step="any" value="0"></td></tr><tr><td>Less: TDS</td><td class="less"><input type="number" id="tds" aria-label="tds" min="0" step="any" value="0"></td></tr><tr><td>Less: Advance Paid <input type="text" id="advanceBy" aria-label="advanceBy" placeholder="paid by (ACME)"></td><td class="less"><input type="number" id="advance" aria-label="advance" min="0" step="any" value="0"></td></tr>
+<tr class="strong"><td>Total Deductions &amp; Advance</td><td id="f-deductions">0.00</td></tr></tbody>
+<tfoot><tr><td>Balance to Pay</td><td id="inAccountDisplay">₹ 0.00</td></tr></tfoot></table>
+<p class="words"><b>Amount in Words (Balance to Pay):</b> <span id="f-words"></span></p>
+<button type="submit" id="submitBtn">Save Data &amp; Download PDF</button>
+</form>
 </div>
+
+<div id="pdf-wrapper"><div id="pdf-content">
+<div class="head"><div><h1>ATC TRANSPORT</h1><p>TRANSPORT BILL / FREIGHT MEMO</p></div>
+<div class="meta"><b>Date:</b> <span id="p-date"></span><br><b>Bill No.:</b> <span id="p-bill"></span></div></div>
+<div class="info">
+<div><small>VEHICLE NUMBER</small><b id="p-lorry"></b></div><div><small>TRANSPORT / PARTY</small><b id="p-party"></b></div>
+<div><small>MATERIAL / COMMODITY</small><b id="p-material"></b></div><div><small>BILLING BASIS</small><b id="p-basis"></b></div></div>
+<h3>FREIGHT DETAILS</h3>
+<table class="freight"><tr><th>PARTICULARS</th><th>VEHICLE NO.</th><th>RATE (₹)</th><th>QTY / UNITS</th><th>AMOUNT (₹)</th></tr>
+<tr><td><b>Total Freight Charges</b></td><td id="p-lorry2"></td><td id="p-rate"></td><td id="p-capacity"></td><td><b id="p-freight"></b></td></tr></table>
+<h3>DEDUCTIONS &amp; PAYMENT SETTLEMENT</h3>
+<table class="settle"><thead><tr><th>PARTICULARS</th><th>AMOUNT (₹)</th></tr></thead><tbody id="p-deductions"></tbody>
+<tfoot><tr><td>Balance to Pay</td><td id="p-total"></td></tr></tfoot></table>
+<p class="words"><b>Amount in Words (Balance to Pay):</b> <span id="p-words"></span></p>
+<div class="signs"><span>Receiver's Signature</span><span>For ATC TRANSPORT</span></div>
+<footer><span id="p-footer"></span><span>Page 1 of 1</span></footer>
+</div></div>
     <script src="script.js"></script>
 </body>
 </html>
