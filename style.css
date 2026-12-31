@@ -4,7 +4,7 @@ body { font: 13px Roboto, Arial, sans-serif; background: #e5e7eb; color: #111827
 input { font: inherit; font-size: 16px; color: inherit; border: 0; border-bottom: 1px dashed #94a3b8; background: transparent; width: 100%; min-width: 0; padding: 3px 0; }
 input[readonly] { border: 0; }
 input:focus-visible, button:focus-visible { outline: 2px solid #1f3a8a; }
-.caps { text-transform: uppercase; }
+.container, .container input, .container button, #pdf-content { text-transform: uppercase; }
 .meta input { width: 140px; }
 .basis { display: flex; gap: 8px; align-items: center; }
 .settle td.less input, .freight input { text-align: right; }
@@ -19,6 +19,8 @@ button { width: 100%; margin-top: 30px; padding: 16px; background: #1f3a8a; colo
 .meta{text-align:right}
 .info{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;border-top:1px solid #cbd5e1;border-left:1px solid #cbd5e1}
 .info>div,.info>label{padding:9px 12px;border-right:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1}
+.info>.wide{grid-column:1/-1}
+.info b{overflow-wrap:anywhere}
 .info small{display:block;color:#4b5563;font-weight:bold}.info b{font-size:15px}
 h3{font-size:15px;color:#1f3a8a;margin:22px 0 14px;padding-bottom:6px;border-bottom:1px solid #cbd5e1}
 table{width:100%;border-collapse:collapse}

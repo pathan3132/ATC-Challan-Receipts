@@ -1,4 +1,4 @@
-const cacheName = 'atc-v5'; // Updated version
+const cacheName = 'atc-v6'; // Updated version
 const staticAssets = [
   './',
   './index.html',

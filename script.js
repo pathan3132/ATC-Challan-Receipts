@@ -67,6 +67,30 @@ function amountInWords(amount) {
     return (amount < 0 ? 'Minus ' : '') + 'Rupees ' + (words(r) || 'Zero') + (p ? ' and ' + words(p) + ' Paise' : '') + ' Only.';
 }
 
+// MH 20 AB 0000: 2 letter, 2 number, 1-3 letter, 4 number
+function formatVehicle(v) {
+    const raw = v.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    return raw.match(/^([A-Z]{0,2})([0-9]{0,2})([A-Z]{0,3})([0-9]{0,4})/).slice(1).filter(Boolean).join(' ');
+}
+
+// Cursor wahi rahe jahan type kar rahe hain
+$('lorryNo').addEventListener('input', function () {
+    let count = this.value.slice(0, this.selectionStart).replace(/[^a-z0-9]/gi, '').length;
+    this.value = formatVehicle(this.value);
+    let pos = 0;
+    while (count > 0 && pos < this.value.length) if (this.value[pos++] !== ' ') count--;
+    this.setSelectionRange(pos, pos);
+});
+
+// Baaki text fields: capital, extra space aur galat symbol hata do
+document.querySelectorAll('input.text').forEach(el => el.addEventListener('input', () => {
+    const pos = el.selectionStart;
+    const clean = s => s.toUpperCase().replace(/[^A-Z0-9 .,&()\/-]/g, '').replace(/^ +/, '').replace(/ {2,}/g, ' ');
+    const before = clean(el.value.slice(0, pos));
+    el.value = clean(el.value);
+    el.setSelectionRange(before.length, before.length);
+}));
+
 $('atcForm').addEventListener('input', updateBalance);
 
 $('atcForm').addEventListener('submit', async function (e) {
@@ -77,17 +101,19 @@ $('atcForm').addEventListener('submit', async function (e) {
     if (c.balance < 0 && !confirm('Balance minus me hai. Phir bhi save karein?')) return;
 
     const data = {};
-    ['billNo', 'date', 'lorryNo', 'party', 'material', 'advanceBy']
-        .forEach(id => data[id] = $(id).value.trim() || 'N/A');
+    ['billNo', 'date', 'lorryNo', 'from', 'to', 'material', 'advanceBy']
+        .forEach(id => data[id] = $(id).value.trim().toUpperCase() || 'N/A');
+    if ([data.from, data.to, data.material].includes('N/A')) return alert('From, To aur Material bharein.');
     ['comm', 'oldComm', 'tds', 'advance'].forEach(id => data[id] = num(id));
-    Object.assign(data, { dContact: 'N/A', oContact: 'N/A', from: 'N/A', to: 'N/A', remark: 'N/A', rtgs: 0, cutting: 0, shortage: 0, lorryNo: data.lorryNo.toUpperCase(), capacity: c.cap, rate: c.rate, freight: c.freight.toFixed(2), inAccount: c.balance.toFixed(2) });
+    Object.assign(data, { party: 'ATC TRANSPORT', dContact: 'N/A', oContact: 'N/A', remark: 'N/A', rtgs: 0, cutting: 0, shortage: 0, capacity: c.cap, rate: c.rate, freight: c.freight.toFixed(2), inAccount: c.balance.toFixed(2) });
 
     const set = (id, text) => $(id).textContent = text;
     set('p-bill', data.billNo);
     set('p-date', new Date(data.date + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }));
     set('p-lorry', data.lorryNo);
     set('p-lorry2', data.lorryNo);
-    set('p-party', data.party);
+    set('p-from', data.from);
+    set('p-to', data.to);
     set('p-material', data.material);
     set('p-basis', `₹${c.rate.toLocaleString('en-IN')} × ${c.cap}`);
     set('p-rate', formatINR(c.rate));
